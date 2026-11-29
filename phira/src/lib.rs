@@ -4,8 +4,6 @@ prpr_l10n::tl_file!("common" ttl crate::);
 #[cfg(closed)]
 mod inner;
 
-#[cfg(target_os = "android")]
-mod android_jni;
 mod anim;
 mod censor;
 mod charts_view;

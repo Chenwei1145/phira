@@ -211,6 +211,18 @@ class PackagingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             aar_coordinate("wrong.aar")
 
+    def test_jni_startup_order(self):
+        activity = (ROOT / "android/app/src/main/java/io/github/chenwei1145/phira/multiplayer/MainActivity.java").read_text()
+        calls = ["QuadNative.initializeContext(this)", "QuadNative.initializeEnvironment()",
+                 "QuadNative.setDataPath(", "QuadNative.setTempDir(", "QuadNative.activityOnCreate(this)"]
+        positions = [activity.index(call) for call in calls]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_native_activity_hooks(self):
+        activity = (ROOT / "android/app/src/main/java/io/github/chenwei1145/phira/multiplayer/MainActivity.java").read_text()
+        for name in ("copy", "openUrl", "chooseFile", "showExportDialog", "deleteUri"):
+            self.assertIn("public void " + name + "(", activity)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

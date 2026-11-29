@@ -317,6 +317,13 @@ public class MainActivity extends Activity {
         if (uri != null && "phira".equals(uri.getScheme())) QuadNative.setDeepLink(uri.toString());
     }
 
+    public void openUrl(final String url) {
+        runOnUiThread(() -> {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+            catch (Exception error) { reportError(error); }
+        });
+    }
+
     public void copy(final String text) {
         runOnUiThread(() -> {
             ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
