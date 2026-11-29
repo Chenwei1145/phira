@@ -34,8 +34,8 @@ android {
 }
 
 dependencies {
-    implementation config.getProperty('inputbox.coordinate')
-    implementation config.getProperty('verifier.coordinate')
+    implementation(config.getProperty('inputbox.coordinate') + '@aar')
+    implementation(config.getProperty('verifier.coordinate') + '@aar')
     implementation 'com.google.android.material:material:1.13.0'
     implementation 'androidx.startup:startup-runtime:1.2.0'
     implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.1.20'
