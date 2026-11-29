@@ -53,9 +53,7 @@ impl ChatViewport {
     fn layout(&mut self, count: usize, content_height: f32, viewport_height: f32, offset: f32) -> Option<f32> {
         let follow = self.jump_requested || self.at_bottom(offset);
         let added = count.saturating_sub(self.rendered_messages);
-        let changed = added > 0
-            || (self.content_height - content_height).abs() > 0.001
-            || (self.viewport_height - viewport_height).abs() > 0.001;
+        let changed = added > 0 || (self.content_height - content_height).abs() > 0.001 || (self.viewport_height - viewport_height).abs() > 0.001;
         self.content_height = content_height;
         self.viewport_height = viewport_height;
         self.rendered_messages = count;
@@ -764,7 +762,8 @@ impl MPPanel {
                 let r = Rect::new(0., 0., w, h).feather(-0.02);
                 ui.fill_path(&r.rounded(0.02), ui.background());
                 let tr = ui.text(mtl!("multiplayer")).pos(0.05, 0.05).draw();
-                self.close_btn.render_text(ui, Rect::new(r.right() - 0.2, 0.04, 0.18, 0.08), t, mtl!("panel-close"), 0.4, false);
+                self.close_btn
+                    .render_text(ui, Rect::new(r.right() - 0.2, 0.04, 0.18, 0.08), t, mtl!("panel-close"), 0.4, false);
                 let r = Rect::new(r.x, tr.bottom(), r.w, r.bottom() - tr.bottom()).feather(-0.02);
                 if self.client.is_none() {
                     let ct = r.center();
@@ -835,7 +834,11 @@ impl MPPanel {
         let composing = CHAT_ENABLED && state.is_some();
         let mr = Rect::new(body.x, body.y, body.w - rail_width - 0.025, (body.h - if composing { 0.11 } else { 0. }).max(0.06));
         ui.fill_path(&mr.rounded(0.01), semi_black(0.4));
-        ui.text(mtl!("chat-history")).pos(mr.x + 0.015, mr.y + 0.01).size(0.36).color(semi_white(0.75)).draw();
+        ui.text(mtl!("chat-history"))
+            .pos(mr.x + 0.015, mr.y + 0.01)
+            .size(0.36)
+            .color(semi_white(0.75))
+            .draw();
         ui.scope(|ui| {
             let mr = Rect::new(mr.x + 0.015, mr.y + 0.08, mr.w - 0.03, (mr.h - 0.095).max(0.02));
             ui.dx(mr.x);
@@ -860,7 +863,13 @@ impl MPPanel {
             let offset = self.msg_scroll.y_scroller.offset;
             self.msg_scroll.render(ui, |ui| {
                 if self.msgs.is_empty() {
-                    ui.text(mtl!("chat-history-empty")).pos(0., 0.02).size(0.4).color(semi_white(0.5)).max_width(mr.w).multiline().draw();
+                    ui.text(mtl!("chat-history-empty"))
+                        .pos(0., 0.02)
+                        .size(0.4)
+                        .color(semi_white(0.5))
+                        .max_width(mr.w)
+                        .multiline()
+                        .draw();
                 }
                 for msg in &self.msgs {
                     if msg.bottom < offset {
@@ -882,7 +891,8 @@ impl MPPanel {
             } else {
                 mtl!("chat-latest").into_owned()
             };
-            self.latest_btn.render_text(ui, Rect::new(mr.right() - 0.31, mr.y + 0.005, 0.3, 0.065), t, label, 0.33, true);
+            self.latest_btn
+                .render_text(ui, Rect::new(mr.right() - 0.31, mr.y + 0.005, 0.3, 0.065), t, label, 0.33, true);
         } else {
             self.latest_btn.invalidate();
         }
@@ -895,7 +905,8 @@ impl MPPanel {
             let br = Rect::new(mr.right() - lw, br.y, lw, br.h);
             let sending = self.chat_task.is_some();
             let label = if sending { mtl!("chat-sending") } else { mtl!("chat-send") };
-            self.chat_send_btn.render_text(ui, br, t, label, 0.4, !sending && !self.chat_text.trim().is_empty());
+            self.chat_send_btn
+                .render_text(ui, br, t, label, 0.4, !sending && !self.chat_text.trim().is_empty());
         } else {
             self.chat_btn.invalidate();
             self.chat_send_btn.invalidate();
@@ -932,13 +943,17 @@ impl MPPanel {
             btns.push((&mut self.disconnect_btn, mtl!("disconnect").into_owned()));
         }
         for (index, (btn, text)) in btns.into_iter().enumerate() {
-            let primary = index == 0 && state.as_ref().is_none_or(|it| it.is_host || matches!(it.state, RoomState::WaitingForReady));
+            let primary = index == 0
+                && state
+                    .as_ref()
+                    .is_none_or(|it| it.is_host || matches!(it.state, RoomState::WaitingForReady));
             btn.render_text(ui, br, t, text, 0.43, primary);
             br.y += br.h + gap;
         }
         if leave_visible {
             let br = Rect::new(br.x, body.bottom() - button_height, br.w, button_height);
-            self.leave_room_btn.render_text_color(ui, br, t, mtl!("leave-room"), 0.43, false, Color::new(1., 0.6, 0.6, 1.));
+            self.leave_room_btn
+                .render_text_color(ui, br, t, mtl!("leave-room"), 0.43, false, Color::new(1., 0.6, 0.6, 1.));
         }
 
         let p = self.user_list_p.now(t);
