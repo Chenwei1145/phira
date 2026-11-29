@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+def config = new Properties()
+rootProject.file('build-config.properties').withInputStream { config.load(it) }
+
+android {
+    namespace 'io.github.chenwei1145.phira.multiplayer'
+    compileSdk 36
+    buildToolsVersion '35.0.0'
+    ndkVersion '28.2.13676358'
+    defaultConfig {
+        applicationId 'io.github.chenwei1145.phira.multiplayer'
+        minSdk 23
+        targetSdk 35
+        versionCode config.getProperty('version.code').toInteger()
+        versionName config.getProperty('version.name')
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    buildTypes {
+        release {
+            // A development certificate, not an official Phira release signature.
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+    sourceSets { main { assets.srcDirs = ['../../assets'] } }
+    packaging { jniLibs { useLegacyPackaging = false } }
+    androidResources { noCompress += ['ttf', 'ogg'] }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation config.getProperty('inputbox.coordinate')
+    implementation config.getProperty('verifier.coordinate')
+    implementation 'com.google.android.material:material:1.13.0'
+    implementation 'androidx.startup:startup-runtime:1.2.0'
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.1.20'
+}

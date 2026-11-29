@@ -1,0 +1,9 @@
+/.gradle/
+/.kotlin/
+/.local/
+/local.properties
+/build-config.properties
+/maven/
+/app/build/
+/app/src/main/jniLibs/
+/app/src/main/res/drawable/
