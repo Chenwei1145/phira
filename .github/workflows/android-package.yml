@@ -65,7 +65,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cargo ndk -t arm64-v8a -p 23 --link-cxx-shared \
+          cargo ndk -t arm64-v8a --platform 23 --link-cxx-shared \
             -o android/app/src/main/jniLibs build --locked --release -p phira --lib \
             2>&1 | tee "$RUNNER_TEMP/android-build.log"
       - name: Build signed development APK
