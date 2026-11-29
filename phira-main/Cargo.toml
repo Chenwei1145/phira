@@ -5,8 +5,9 @@ edition = { workspace = true }
 license = { workspace = true }
 
 [features]
-default = ["video"]
+default = ["video", "chat"]
 video = ["phira/video"]
+chat = ["phira/chat"]
 
 [dependencies]
 phira = { workspace = true, default-features = false }

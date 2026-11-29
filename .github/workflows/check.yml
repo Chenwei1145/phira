@@ -5,6 +5,34 @@ on:
   pull_request: {}
 
 jobs:
+  multiplayer-ux:
+    name: Multiplayer UX regressions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check default chat features and extract pure UI tests
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import tomllib
+          for package in ('phira', 'phira-main'):
+              config = tomllib.loads(Path(package, 'Cargo.toml').read_text())
+              assert 'chat' in config['features']['default'], package
+          config = tomllib.loads(Path('phira-main/Cargo.toml').read_text())
+          assert config['features']['chat'] == ['phira/chat']
+          source = Path('phira/src/mp/panel.rs').read_text()
+          helpers = source[source.index('const CHAT_MAX_BYTES'):source.index('fn screen_size()')]
+          tests = source[source.index('#[cfg(test)]\nmod tests {'):]
+          Path('/tmp/mp-ux-tests.rs').write_text(helpers + tests)
+          print('Default chat features and test extraction: PASS')
+          PY
+      - name: Run chat and scroll regression tests
+        run: |
+          rustc --edition=2021 --crate-name mp_ux_tests --test /tmp/mp-ux-tests.rs -o /tmp/mp-ux-tests
+          /tmp/mp-ux-tests
+
   clippy:
     name: Clippy (${{ matrix.name }})
     runs-on: ${{ matrix.os }}

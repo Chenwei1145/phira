@@ -40,9 +40,26 @@ cycle-room = { $current ->
 ready = Ready
 ready-failed = Failed to get ready.
 
-cancel-ready = Cancel
+cancel-ready = Unready
 
 room-id = Room ID: { $id }
+room-id-copy = Copy room ID
+room-id-copied = Room ID copied.
+panel-close = Hide
+room-lobby = Multiplayer lobby
+room-lobby-hint = Create a room, or join using a friend's room ID.
+room-chart = Selected chart #{ $id }
+room-selecting = Waiting for the host to select a chart
+room-waiting = Waiting for players to get ready
+room-playing = Game in progress
+room-host = You are the host
+room-player = You are a player
+room-locked = Locked
+room-open = Open
+room-cycle = Cycle mode
+room-normal = Normal mode
+user-list-count = Players ({ $count })
+user-list-close = Close
 
 download-failed = Failed to download chart.
 
@@ -54,6 +71,12 @@ chat-send = Send
 chat-empty = Message is empty.
 chat-sent = Sent
 chat-send-failed = Failed to send message.
+chat-sending = Sending…
+chat-too-long = Message exceeds { $limit } UTF-8 bytes. Shorten it and try again.
+chat-history = Room activity
+chat-history-empty = No messages yet. Room activity and chat will appear here.
+chat-latest = Latest messages
+chat-unread = New messages ({ $count })
 
 select-chart-host-only = Only the host can select charts.
 select-chart-local = You can only select online charts.

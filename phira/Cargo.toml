@@ -8,7 +8,7 @@ license = { workspace = true }
 crate-type = ["lib", "cdylib"]
 
 [features]
-default = ["video"]
+default = ["video", "chat"]
 video = ["prpr/video"]
 chat = []
 aa = []

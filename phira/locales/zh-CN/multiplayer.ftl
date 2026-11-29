@@ -40,9 +40,26 @@ cycle-room = { $current ->
 ready = 准备
 ready-failed = 准备失败
 
-cancel-ready = 取消
+cancel-ready = 取消准备
 
 room-id = 房间 ID：{ $id }
+room-id-copy = 复制房间号
+room-id-copied = 房间号已复制
+panel-close = 收起
+room-lobby = 多人大堂
+room-lobby-hint = 创建房间，或输入朋友的房间号加入
+room-chart = 已选谱面 #{ $id }
+room-selecting = 等待房主选曲
+room-waiting = 等待玩家准备
+room-playing = 游戏进行中
+room-host = 你是房主
+room-player = 你是玩家
+room-locked = 已锁定
+room-open = 可加入
+room-cycle = 循环模式
+room-normal = 普通模式
+user-list-count = 玩家（{ $count }）
+user-list-close = 关闭
 
 download-failed = 下载谱面失败
 
@@ -54,6 +71,12 @@ chat-send = 发送
 chat-empty = 消息不能为空
 chat-sent = 已发送
 chat-send-failed = 消息发送失败
+chat-sending = 发送中…
+chat-too-long = 消息超过 { $limit } 字节，请缩短后重试（中文通常占 3 字节）
+chat-history = 房间动态
+chat-history-empty = 还没有消息，房间动态和聊天将在这里显示
+chat-latest = 回到最新
+chat-unread = 新消息（{ $count }）
 
 select-chart-host-only = 只有房主可以选择谱面
 select-chart-local = 不能选择本地谱面
