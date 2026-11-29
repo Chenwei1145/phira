@@ -1,0 +1,83 @@
+name: iOS unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios-build]
+    paths:
+      - '.github/workflows/ios-package.yml'
+      - 'scripts/ios_package.py'
+      - 'phira/**'
+      - 'phira-main/**'
+      - 'prpr*/**'
+      - 'assets/**'
+      - 'xcode/**'
+      - 'phira.xcodeproj/**'
+      - 'Cargo.*'
+      - 'rust-toolchain.toml'
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    name: Build iOS arm64 IPA
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      IPHONEOS_DEPLOYMENT_TARGET: '13.0'
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target/xcode
+      CARGO_BUILD_JOBS: '3'
+      BUILD_ID: mp-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode and Rust
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
+          rustup toolchain install
+          rustup target add aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: '. -> target/xcode'
+          cache-on-failure: 'true'
+          cache-all-crates: 'true'
+      - name: Validate packaging helpers
+        run: python3 scripts/ios_package.py self-test
+      - name: Prepare app metadata and licensed font
+        run: python3 scripts/ios_package.py prepare
+      - name: Compile and assemble the unsigned app
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --locked --bin phira-main --target aarch64-apple-ios --release 2>&1 | tee "$RUNNER_TEMP/ios-build.log"
+          mkdir -p build
+          cp "$CARGO_TARGET_DIR/aarch64-apple-ios/release/phira-main" build/phira-main
+          xcodebuild -project phira.xcodeproj -scheme phira -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/phira-derived" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' DEVELOPMENT_TEAM='' \
+            INFOPLIST_FILE="$PWD/build/Info.plist" EXECUTABLE_NAME=phira-main \
+            PRODUCT_BUNDLE_IDENTIFIER=io.github.chenwei1145.phira.multiplayer \
+            build 2>&1 | tee -a "$RUNNER_TEMP/ios-build.log"
+      - name: Verify device binary and create IPA
+        run: |
+          python3 scripts/ios_package.py package \
+            --app "$RUNNER_TEMP/phira-derived/Build/Products/Release-iphoneos/Phira.app" \
+            --output dist
+      - name: Upload IPA and verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: Phira-MP-iOS-arm64-unsigned
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-package-build-log
+          path: ${{ runner.temp }}/ios-build.log
+          if-no-files-found: ignore
+          retention-days: 7
